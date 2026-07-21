@@ -1,6 +1,7 @@
 const express = require("express");
 const multer = require("multer");
 const path = require("path");
+const fs = require("fs");
 
 const protect = require("../middleware/authMiddleware");
 
@@ -16,11 +17,22 @@ const {
 const router = express.Router();
 
 // ==========================
+// Upload Directory
+// ==========================
+const uploadDir = path.join(__dirname, "../uploads");
+
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, {
+    recursive: true,
+  });
+}
+
+// ==========================
 // Multer Storage
 // ==========================
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/");
+    cb(null, uploadDir);
   },
 
   filename: (req, file, cb) => {
@@ -29,7 +41,7 @@ const storage = multer.diskStorage({
 });
 
 // ==========================
-// Allow only PDF
+// Allow Only PDF
 // ==========================
 const fileFilter = (req, file, cb) => {
   if (file.mimetype === "application/pdf") {
@@ -39,6 +51,9 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
+// ==========================
+// Multer Upload
+// ==========================
 const upload = multer({
   storage,
   fileFilter,
@@ -57,18 +72,38 @@ router.post(
 );
 
 // Resume History
-router.get("/history", protect, getResumeHistory);
+router.get(
+  "/history",
+  protect,
+  getResumeHistory
+);
 
 // Get Resume By ID
-router.get("/:id", protect, getResumeById);
+router.get(
+  "/:id",
+  protect,
+  getResumeById
+);
 
 // Delete Resume
-router.delete("/:id", protect, deleteResume);
+router.delete(
+  "/:id",
+  protect,
+  deleteResume
+);
 
 // Match Resume With Job Description
-router.post("/match", protect, matchJobDescription);
+router.post(
+  "/match",
+  protect,
+  matchJobDescription
+);
 
 // Generate Cover Letter
-router.post("/cover-letter", protect, createCoverLetter);
+router.post(
+  "/cover-letter",
+  protect,
+  createCoverLetter
+);
 
 module.exports = router;
